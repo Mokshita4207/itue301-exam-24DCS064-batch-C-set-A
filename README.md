@@ -1,7 +1,7 @@
 # SwiftParcel Courier Booking & Tracking System
 
 **Course / Exam:** ITUE301 Practical Examination — Batch C, Set A  
-**Author:** Mokshita Pandit (`24DCS064`)  
+**Author:** Moksita Pandit (`24DCS064`)
 **Repository:** https://github.com/Mokshita4207/itue301-exam-24DCS064-batch-C-set-A
 
 ## 1. Overview
@@ -172,9 +172,13 @@ cd backend
 node scripts/seedUsers.js
 ```
 
-Configured test credentials created by `seedUsers.js`:
-- **Customer:** `moksita.pandit@swiftparcel.in` / `Swift@123` (`Moksita Pandit`, role: `customer`)
-- **Agent:** `agent@swiftparcel.in` / `Agent@123` (`SwiftParcel Operations Agent`, role: `agent`)
+`seedUsers.js` creates local customer and agent accounts at the addresses below. Set
+`SEED_CUSTOMER_PASSWORD` and `SEED_AGENT_PASSWORD` in your private `backend/.env` first;
+each password must be at least 12 characters. These credentials are deliberately not
+stored in the repository or included in this documentation.
+
+- **Customer:** `moksita.pandit@swiftparcel.in` (`Moksita Pandit`, role: `customer`)
+- **Agent:** `agent@swiftparcel.in` (`SwiftParcel Operations Agent`, role: `agent`)
 
 *(Customers can also self-register directly via the Register tab on `/` or `POST /api/v1/auth/register`.)*
 
@@ -188,33 +192,36 @@ Measured from `npm run build` (`vite build`) in `frontend/`:
 
 | Build Configuration | Main JS Bundle | Separate `AgentPanel` Chunk |
 |---|---|---|
-| Before Lazy Loading (static import) | `187.58 kB` (`gzip: 59.97 kB`) | None (bundled in main) |
-| After Lazy Loading (`React.lazy` + `Suspense`) | `184.59 kB` (`gzip: 59.67 kB`) | `4.42 kB` (`gzip: 1.68 kB`) |
+| Before Lazy Loading (static import) | `192.38 kB` (`gzip: 60.87 kB`) | None (bundled in main) |
+| After Lazy Loading (`React.lazy` + `Suspense`) | `189.40 kB` (`gzip: 60.54 kB`) | `4.42 kB` (`gzip: 1.68 kB`) |
 
-Verified in headless Google Chrome under Slow 3G throttling: `AgentPanel-kjrmveQu.js` is not requested on `/` and downloads only after navigating to `/agent`.
+Measured with the same Vite production build before and after the static-to-lazy import change. The production output contains a separate `AgentPanel` chunk; a Chrome Network capture under Slow 3G is still pending.
 
 ## 14. Cache Performance Measurements (`GET /api/v1/hubs`)
 
 Measured directly against the running Express + MongoDB backend:
 
-| Request # | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
-|---|---|---|
-| 1 | `47.77` | `3.38` |
-| 2 | `24.15` | `3.80` |
-| 3 | `25.47` | `2.32` |
-| **Average** | **`32.46 ms`** | **`3.17 ms`** |
+| Measurement | `X-Cache` | Time (ms) |
+|---|---|---:|
+| Fresh server cache | `MISS` | `82.50` |
+| Repeated request 1 | `HIT` | `5.29` |
+| Repeated request 2 | `HIT` | `14.02` |
+| Repeated request 3 | `HIT` | `14.32` |
+| **Repeated-request average** | **`HIT`** | **`11.21`** |
 
-Serving `GET /api/v1/hubs` from `node-cache` reduced average response latency from `32.46 ms` to `3.17 ms` (~10.2× faster) by avoiding repeated MongoDB reads.
+Measured locally against the running Express + MongoDB service. This is a single cache miss and three cache hits; timings vary with local process and network load and should not be read as a general performance guarantee.
 
 ## 15. EventEmitter Asynchronous Execution
 
-`backend/events/parcelEvents.js` exports one shared `ParcelEventEmitter` instance, and `backend/listeners/notificationListener.js` registers the `parcel-booked` listener once at server startup. When `POST /api/v1/parcels` persists a parcel, it emits `parcel-booked` and immediately sends HTTP `201` without awaiting the 2-second `setTimeout` notification. Observed backend logs confirm `POST` completes in a few milliseconds before `[NOTIFY] done`:
+`backend/events/parcelEvents.js` exports one shared `ParcelEventEmitter` instance, and `backend/listeners/notificationListener.js` registers the `parcel-booked` listener once at server startup. When `POST /api/v1/parcels` persists a parcel, it emits `parcel-booked` and immediately sends HTTP `201` without awaiting the 2-second `setTimeout` notification. The integration test verified the response completes before the asynchronous listener finishes:
 
 ```text
-[NOTIFY] start | 2026-12-08T08:57:21.942Z | trackingId=SP1796720241937399 | destination=Pune | email=test_cust_1796720241210@swiftparcel.test
-[POST] /api/v1/parcels 201 6.64 ms
-[NOTIFY] done  | 2026-12-08T08:57:23.955Z | trackingId=SP1796720241937399 | email=test_cust_1796720241210@swiftparcel.test
+[NOTIFY] start | trackingId=<generated tracking ID>
+[POST] /api/v1/parcels 201 10.00 ms
+[NOTIFY] done  | approximately 2 seconds after start
 ```
+
+The tracking ID above is generated per run; no customer email or live credential is included in this example.
 
 ## 16. Multi-Instance Scaling Analysis
 
@@ -229,5 +236,5 @@ npm test
 ```
 
 Screenshots directory (`screenshots/`):
-- `01-my-parcels.png` — **COMPLETED** (captured from Google Chrome showing Moksita Pandit's parcels, status badges, `EXPRESS` tag, and status filter)
+- `01-my-parcels.png` — **PENDING replacement** (the existing image shows the old light theme and does not evidence the current redesign)
 - `02-postman-booking-201.png` through `09-mongodb-saved-parcel.png` — **PENDING** (require manual desktop capture in Postman, Chrome DevTools UI, Terminal, and MongoDB Compass; detailed steps are provided in `24DCS064_SetA_Report.pdf`)

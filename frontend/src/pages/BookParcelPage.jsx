@@ -49,6 +49,7 @@ export default function BookParcelPage() {
 
   // Derive estimated charge directly during render (not stored in separate state)
   const numericWeight = Number(weightKg);
+  const operationalHubs = hubs.filter((hub) => hub.isOperational);
   const isWeightValid =
     weightKg !== '' &&
     Number.isFinite(numericWeight) &&
@@ -115,6 +116,7 @@ export default function BookParcelPage() {
       <main className="page-container">
         <div className="page-header">
           <div>
+            <span className="eyebrow">SHIPMENT SETUP</span>
             <h1 className="page-title">Book a Parcel</h1>
             <p className="page-subtitle">
               Select an operational origin hub and enter shipment details to generate a tracking ID.
@@ -126,6 +128,9 @@ export default function BookParcelPage() {
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}
+        {!hubsLoading && operationalHubs.length === 0 && !error && (
+          <div className="alert alert-error">No operational hubs are currently available. Please try again later.</div>
+        )}
 
         {bookedTrackingId && (
           <div className="alert alert-success">
@@ -155,10 +160,9 @@ export default function BookParcelPage() {
                   {hubsLoading ? (
                     <option value="">Loading hubs...</option>
                   ) : (
-                    hubs.map((hub) => (
+                    operationalHubs.map((hub) => (
                       <option key={hub._id} value={hub._id}>
-                        {hub.name} — {hub.city} ({hub.pincode}){' '}
-                        {!hub.isOperational ? '[Non-Operational]' : ''}
+                        {hub.name} — {hub.city} ({hub.pincode})
                       </option>
                     ))
                   )}
@@ -237,7 +241,11 @@ export default function BookParcelPage() {
                 </div>
               </div>
 
-              <button type="submit" className="btn btn-primary" disabled={submitting || hubsLoading}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={submitting || hubsLoading || operationalHubs.length === 0}
+              >
                 {submitting ? 'Booking Parcel...' : 'Confirm & Book Parcel'}
               </button>
             </form>

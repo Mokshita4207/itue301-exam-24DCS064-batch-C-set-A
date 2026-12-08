@@ -91,11 +91,11 @@ export default function LoginPage() {
             aria-hidden="true"
             style={{ marginBottom: '12px' }}
           >
-            <rect x="8" y="16" width="80" height="64" rx="14" fill="#1C3554" stroke="#356AE6" strokeWidth="2" />
-            <path d="M26 38h28l10 12v14H26V38Z" stroke="#20A89A" strokeWidth="2.5" strokeLinejoin="round" />
-            <circle cx="35" cy="66" r="4" fill="#FFFFFF" />
-            <circle cx="57" cy="66" r="4" fill="#FFFFFF" />
-            <path d="M20 30h24" stroke="#356AE6" strokeWidth="2.5" strokeLinecap="round" />
+            <rect x="8" y="16" width="80" height="64" rx="14" fill="#10232D" stroke="#00E5CC" strokeWidth="2" />
+            <path d="M26 38h28l10 12v14H26V38Z" stroke="#35D9E8" strokeWidth="2.5" strokeLinejoin="round" />
+            <circle cx="35" cy="66" r="4" fill="#F2FAFC" />
+            <circle cx="57" cy="66" r="4" fill="#F2FAFC" />
+            <path d="M20 30h24" stroke="#00E5CC" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
           <h1 className="auth-hero-title">Reliable Courier Booking &amp; Real-Time Tracking</h1>
           <p className="auth-hero-text">
@@ -218,6 +218,8 @@ export default function LoginPage() {
                 <button
                   type="button"
                   className="input-action-btn"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
                   onClick={() => setShowPassword((prev) => !prev)}
                 >
                   {showPassword ? 'Hide' : 'Show'}

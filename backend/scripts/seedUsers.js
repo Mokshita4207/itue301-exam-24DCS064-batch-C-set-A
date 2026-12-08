@@ -4,8 +4,22 @@ const bcrypt = require('bcrypt');
 const Customer = require('../models/Customer');
 
 const seedUsers = async () => {
-  if (!process.env.MONGO_URI) {
-    console.error('Missing MONGO_URI environment variable.');
+  const requiredEnvVars = [
+    'MONGO_URI',
+    'SEED_CUSTOMER_PASSWORD',
+    'SEED_AGENT_PASSWORD',
+  ];
+  const missingEnvVars = requiredEnvVars.filter((key) => !process.env[key]);
+  if (missingEnvVars.length > 0) {
+    console.error(`Missing required environment variables: ${missingEnvVars.join(', ')}`);
+    process.exit(1);
+  }
+
+  if (
+    process.env.SEED_CUSTOMER_PASSWORD.length < 12 ||
+    process.env.SEED_AGENT_PASSWORD.length < 12
+  ) {
+    console.error('Seed passwords must each be at least 12 characters long.');
     process.exit(1);
   }
 
@@ -13,8 +27,8 @@ const seedUsers = async () => {
     await mongoose.connect(process.env.MONGO_URI);
     console.log('Connected to MongoDB for user seeding.');
 
-    const customerPassword = await bcrypt.hash('Swift@123', 10);
-    const agentPassword = await bcrypt.hash('Agent@123', 10);
+    const customerPassword = await bcrypt.hash(process.env.SEED_CUSTOMER_PASSWORD, 10);
+    const agentPassword = await bcrypt.hash(process.env.SEED_AGENT_PASSWORD, 10);
 
     await Customer.findOneAndUpdate(
       { email: 'moksita.pandit@swiftparcel.in' },
