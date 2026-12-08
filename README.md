@@ -1,7 +1,7 @@
 # SwiftParcel Courier Booking & Tracking System
 
 **Course / Exam:** ITUE301 Practical Examination — Batch C, Set A  
-**Author:** Moksita Pandit (`24DCS064`)  
+**Author:** Mokshita Pandit (`24DCS064`)  
 **Repository:** https://github.com/Mokshita4207/itue301-exam-24DCS064-batch-C-set-A
 
 ## 1. Overview
