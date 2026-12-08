@@ -236,5 +236,5 @@ npm test
 ```
 
 Screenshots directory (`screenshots/`):
-- `01-my-parcels.png` — **PENDING replacement** (the existing image shows the old light theme and does not evidence the current redesign)
+- `01-my-parcels.png` — **COMPLETED** (captured from the running redesigned customer app; shows parcel cards, status badges, filter, overview, and tracking route)
 - `02-postman-booking-201.png` through `09-mongodb-saved-parcel.png` — **PENDING** (require manual desktop capture in Postman, Chrome DevTools UI, Terminal, and MongoDB Compass; detailed steps are provided in `24DCS064_SetA_Report.pdf`)
