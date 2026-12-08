@@ -1,7 +1,7 @@
 # SwiftParcel Courier Booking & Tracking System
 
 **Course / Exam:** ITUE301 Practical Examination — Set A  
-**Author:** Moksita Pandit  
+**Author:** Mokshita Pandit  
 
 ## Overview
 
